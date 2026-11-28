@@ -1,1 +1,75 @@
-# tickerforge
+# TickerForge
+
+**A live-market-data and paper-trading engineering playground.**
+
+TickerForge is a Java/Spring Boot project for learning and demonstrating event-driven systems, reliable market-data ingestion, transactional paper trading, and cloud-native infrastructure.
+
+It consumes US equity market data from Alpaca, processes normalized events through Kafka, maintains derived market state in Redis, and uses PostgreSQL as the source of truth for paper-trading records.
+
+> TickerForge is a simulation only. It does not place real brokerage orders or handle real money.
+
+## Project status
+
+The initial delivery milestone is **M1 — Foundation**, tracked in the GitHub Project **TickerForge Engineering**. GitHub Issues are the source of truth for ticket scope and status.
+
+See [`context/PRODUCT_BACKLOG.md`](context/PRODUCT_BACKLOG.md) for the roadmap and [`context/CURRENT_SPRINT.md`](context/CURRENT_SPRINT.md) for the initial delivery focus.
+
+## Repository layout
+
+```text
+tickerforge/
+├── context/
+├── services/
+│   └── market-data-service/  # Java 21 / Spring Boot / Maven
+├── AGENTS.md
+└── README.md
+```
+
+The repository is a monorepo with independently buildable services. Root `compose.yaml` and `.github/workflows/` will be introduced during M1. Future service and infrastructure directories are created only when needed.
+
+## Technology direction
+
+- Java 21
+- Spring Boot
+- Maven
+- GitHub Actions for CI during M1
+- Docker Compose for local infrastructure
+- Alpaca market-data WebSocket
+- Apache Kafka
+- PostgreSQL
+- Redis
+- JUnit 5 and Testcontainers
+- OpenTelemetry, Prometheus, and Grafana (later phases)
+- AWS and Terraform (later phases)
+- Kubernetes (later phase; not a Day 1 dependency)
+
+Exact dependency and runtime versions should be pinned in the build and infrastructure files when introduced.
+
+## Repository context for contributors and coding agents
+
+Before making changes, read the root [`AGENTS.md`](AGENTS.md) and the relevant files in [`context/`](context/).
+
+The context directory is the maintained project brief: it records current intent, architecture direction, engineering principles, and delivery priorities. Important architectural changes should be recorded there and, when warranted, as an Architecture Decision Record.
+
+## Local development
+
+Install JDK 21 and confirm `java -version` reports version 21. The Maven Wrapper downloads the pinned Maven version on its first run.
+
+From the repository root, build and test the market data service:
+
+```sh
+cd services/market-data-service
+./mvnw clean verify
+```
+
+Run the packaged application from the same directory:
+
+```sh
+java -jar target/market-data-service-0.0.1-SNAPSHOT.jar
+```
+
+Look for `Started MarketDataApplication` in the log. The application starts a Spring context and exits on its own. This initial startup requires only the JDK and the packaged JAR.
+
+## Working agreement
+
+Work from the assigned GitHub issue in TickerForge Engineering. Implement one ticket at a time, satisfy its acceptance criteria, add or update tests, and document meaningful changes. Prefer small, reviewable commits.
