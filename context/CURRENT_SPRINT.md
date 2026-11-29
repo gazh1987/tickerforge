@@ -16,7 +16,7 @@ Goal: Establish the repository, runnable market data service, reproducible local
 
 The Java 21 Spring Boot service and its Maven Wrapper are in place under `services/market-data-service/` (TS-001). GitHub Actions validates the service build and tests, and the required CI check protects `main` (TS-004).
 
-TS-002 introduces Docker Compose with Kafka, PostgreSQL and Redis. TS-003 verifies Spring Boot connectivity and health checks against that local infrastructure.
+The local Docker Compose stack provides Kafka, PostgreSQL, and Redis (TS-002). Spring Boot connects to those services and reports each connection's health through Actuator (TS-003).
 
 No Alpaca integration, trading logic, cloud deployment or Kubernetes in M1.
 

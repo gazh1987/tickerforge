@@ -105,6 +105,7 @@ This is a logical view, not a requirement to deploy each box as a separate proce
 
 - Application code runs locally in the JVM during early development.
 - Docker Compose runs one Apache Kafka broker in KRaft mode alongside PostgreSQL and Redis for local development (TS-002). See the [roadmap](PRODUCT_BACKLOG.md#kafka-failover) for the later failover exercise.
+- The market data service connects to the three dependencies using environment-configurable addresses. Actuator exposes their connection health on `/actuator/health` (TS-003).
 - Containerize application services when useful for integration testing and deployment practice.
 - Kubernetes and AWS are later delivery goals, not prerequisites for the first working pipeline.
 
