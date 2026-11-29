@@ -74,6 +74,8 @@ Look for `Started MarketDataApplication` in the log. The application starts a Sp
 
 GitHub Actions runs `./mvnw --batch-mode --no-transfer-progress clean verify` for the market data service on pushes to `main` and pull requests targeting `main`. The workflow uses Java 21 and caches Maven dependencies.
 
+Dependabot checks GitHub Actions versions weekly and opens pull requests for available updates.
+
 ## Working agreement
 
 Work from the assigned GitHub issue in TickerForge Engineering. Implement one ticket at a time, satisfy its acceptance criteria, add or update tests, and document meaningful changes. Prefer small, reviewable commits.
