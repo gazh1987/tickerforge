@@ -18,14 +18,16 @@ See [`context/PRODUCT_BACKLOG.md`](context/PRODUCT_BACKLOG.md) for the roadmap a
 
 ```text
 tickerforge/
+├── .github/workflows/
 ├── context/
+├── compose.yaml
 ├── services/
 │   └── market-data-service/  # Java 21 / Spring Boot / Maven
 ├── AGENTS.md
 └── README.md
 ```
 
-The repository is a monorepo with independently buildable services. Root `compose.yaml` and `.github/workflows/` will be introduced during M1. Future service and infrastructure directories are created only when needed.
+The repository is a monorepo with independently buildable services. The root `compose.yaml` defines the local infrastructure.
 
 ## Technology direction
 
@@ -69,6 +71,31 @@ java -jar target/market-data-service-0.0.1-SNAPSHOT.jar
 ```
 
 Look for `Started MarketDataApplication` in the log. The application starts a Spring context and exits on its own. This initial startup requires only the JDK and the packaged JAR.
+
+### Local infrastructure
+
+Start Docker with Compose v2. From the repository root, copy `.env.example` to `.env` on first use and replace the placeholder with a password for your local PostgreSQL instance. Git ignores `.env`.
+
+```sh
+cp .env.example .env
+```
+
+Start the stack and check container health:
+
+```sh
+docker compose up -d
+docker compose ps
+```
+
+Wait for Kafka, PostgreSQL, and Redis to report `healthy`. Connect from the development machine using these addresses:
+
+| Service | Local address |
+| --- | --- |
+| Kafka | `127.0.0.1:9092` |
+| PostgreSQL | `127.0.0.1:5432` with database and user `tickerforge` and the password from `.env` |
+| Redis | `127.0.0.1:6379` |
+
+Stop and remove the containers with `docker compose down`. The named volumes retain data across restarts and container recreation. Running `docker compose down -v` intentionally deletes all three local volumes.
 
 ## Continuous integration
 
