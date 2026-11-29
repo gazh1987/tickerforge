@@ -104,7 +104,7 @@ This is a logical view, not a requirement to deploy each box as a separate proce
 ## Initial deployment shape
 
 - Application code runs locally in the JVM during early development.
-- Docker Compose runs local dependencies such as Kafka, PostgreSQL, and Redis.
+- Docker Compose runs one Kafka broker alongside PostgreSQL and Redis for local development (TS-002). See the [roadmap](PRODUCT_BACKLOG.md#kafka-failover) for the later failover exercise.
 - Containerize application services when useful for integration testing and deployment practice.
 - Kubernetes and AWS are later delivery goals, not prerequisites for the first working pipeline.
 
@@ -112,7 +112,7 @@ This is a logical view, not a requirement to deploy each box as a separate proce
 
 The following should be decided when the relevant work is scheduled, not guessed in advance:
 
-- Kafka distribution/image and local topology.
+- Kafka distribution and container image.
 - Exact topic names, partition counts, replication settings, and retention.
 - Event serialization format and schema evolution mechanism.
 - PostgreSQL access approach (JDBC, Spring Data JDBC, or JPA) based on use cases.

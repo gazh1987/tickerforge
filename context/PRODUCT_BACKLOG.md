@@ -28,6 +28,10 @@ The architect/PM owns prioritisation, architecture and acceptance; the developer
 
 Future milestones and epic boundaries may be refined as work progresses.
 
+## Kafka failover
+
+TS-002 uses one Kafka broker for day-to-day local development. Under EP-06, add a separate exercise with three Kafka nodes that each act as a broker and controller. Stop the broker leading a test partition and verify that another broker takes over and producers and consumers resume.
+
 ## GitHub conventions
 
 - Ticket titles: `TS-XXX — Title`; epic titles: `EP-XX — Title`. These identifiers are separate from GitHub issue numbers.
