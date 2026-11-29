@@ -1,23 +1,24 @@
-# Current Sprint — Foundation
+# Current Sprint — Live Market Data
 
-## M1 — Foundation
+## M2 — Live Market Data
 
-Parent epic: EP-01 — Engineering Foundation.
+Parent epic: EP-02 — Market Data Ingestion.
+
 Project: TickerForge Engineering.
 
-Goal: Establish the repository, runnable market data service, reproducible local infrastructure, verified connectivity and basic CI.
+Milestone: [M2 — Live Market Data](https://github.com/gazh1987/tickerforge/milestone/2).
 
-| Ticket | Title | Dependency |
+Stream trade and quote updates from a small Alpaca watchlist, normalize them, and verify the flow by reading the published events back from Kafka.
+
+| Ticket | Focus | Depends on |
 |---|---|---|
-| TS-001 | Project setup | None |
-| TS-002 | Local infrastructure | TS-001 |
-| TS-003 | Infrastructure connectivity | TS-002 |
-| TS-004 | Continuous integration | TS-001 |
+| [TS-005](https://github.com/gazh1987/tickerforge/issues/13) | Publish and verify a sample trade in Kafka | M1 foundation |
+| [TS-006](https://github.com/gazh1987/tickerforge/issues/14) | Connect to Alpaca and subscribe to live trades | M1 foundation |
+| [TS-007](https://github.com/gazh1987/tickerforge/issues/15) | Normalize and publish live trades to Kafka | TS-005 and TS-006 |
+| [TS-008](https://github.com/gazh1987/tickerforge/issues/16) | Publish live quotes and restore subscriptions after reconnect | TS-007 |
 
-The Java 21 Spring Boot service and its Maven Wrapper are in place under `services/market-data-service/` (TS-001). GitHub Actions validates the service build and tests, and the required CI check protects `main` (TS-004).
+Start with TS-005. Use the existing local Kafka broker to publish a synthetic AAPL trade keyed by symbol. Read the record back in a repeatable test and verify its key and fields. Alpaca connectivity starts in TS-006.
 
-The local Docker Compose stack provides Kafka, PostgreSQL, and Redis (TS-002). Spring Boot connects to those services and reports each connection's health through Actuator (TS-003).
+Redis and PostgreSQL remain part of local infrastructure and health checks. Writing market state and history to them belongs to EP-03. Paper trading belongs to EP-04. TickerForge never places real trades.
 
-No Alpaca integration, trading logic, cloud deployment or Kubernetes in M1.
-
-GitHub Issues and Projects are authoritative for live status, scope and acceptance criteria. This file is a milestone orientation, not a duplicate sprint board. Verify the assigned issue before implementation. Review and accept each ticket before starting another. Close M1 only after all four tickets are accepted.
+GitHub Issues and Projects are authoritative for live status, scope, and acceptance criteria. Verify the assigned issue before implementation and review each ticket before starting another.

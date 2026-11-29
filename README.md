@@ -10,9 +10,9 @@ It consumes US equity market data from Alpaca, processes normalized events throu
 
 ## Project status
 
-The initial delivery milestone is **M1 — Foundation**, tracked in the GitHub Project **TickerForge Engineering**. GitHub Issues are the source of truth for ticket scope and status.
+**M1 — Foundation** is complete. The current milestone is [**M2 — Live Market Data**](https://github.com/gazh1987/tickerforge/milestone/2), which focuses on streaming Alpaca trades and quotes into Kafka. GitHub Issues are the source of truth for ticket scope and status.
 
-See [`context/PRODUCT_BACKLOG.md`](context/PRODUCT_BACKLOG.md) for the roadmap and [`context/CURRENT_SPRINT.md`](context/CURRENT_SPRINT.md) for the initial delivery focus.
+See [`context/PRODUCT_BACKLOG.md`](context/PRODUCT_BACKLOG.md) for the roadmap and [`context/CURRENT_SPRINT.md`](context/CURRENT_SPRINT.md) for the current delivery focus.
 
 ## Repository layout
 
@@ -34,7 +34,7 @@ The repository is a monorepo with independently buildable services. The root `co
 - Java 21
 - Spring Boot
 - Maven
-- GitHub Actions for CI during M1
+- GitHub Actions for CI
 - Docker Compose for local infrastructure
 - Alpaca market-data WebSocket
 - Apache Kafka
