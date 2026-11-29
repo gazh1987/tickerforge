@@ -57,9 +57,36 @@ The context directory is the maintained project brief: it records current intent
 
 Install JDK 21 and confirm `java -version` reports version 21. The Maven Wrapper downloads the pinned Maven version on its first run.
 
+### Local infrastructure
+
+On macOS, open Docker Desktop from Applications or run `open -a Docker` in a terminal. Keep Docker Desktop running in the background. Run `docker info` and wait until it shows the Server section before continuing.
+
+From the repository root, copy `.env.example` to `.env` on first use and replace the placeholder with a password for your local PostgreSQL instance. Git ignores `.env`.
+
+```sh
+cp .env.example .env
+```
+
+Start the stack and check container health:
+
+```sh
+docker compose up -d
+docker compose ps
+```
+
+Wait for Kafka, PostgreSQL, and Redis to report `healthy`. Connect from the development machine using these addresses:
+
+| Service | Local address |
+| --- | --- |
+| Kafka | `127.0.0.1:9092` |
+| PostgreSQL | `127.0.0.1:5432` with database and user `tickerforge` and the password from `.env` |
+| Redis | `127.0.0.1:6379` |
+
+Stop and remove the containers with `docker compose down`. The named volumes retain data across restarts and container recreation. Running `docker compose down -v` intentionally deletes all three local volumes.
+
 ### Market data service
 
-Start the [local infrastructure](#local-infrastructure) first so the app's health checks can reach all three services. From the repository root, export the local PostgreSQL password and build and run the app:
+Once Kafka, PostgreSQL, and Redis are healthy, export the local PostgreSQL password from the repository root, then build and run the app in the local JVM:
 
 ```sh
 set -a
@@ -90,31 +117,6 @@ The defaults point to the local Compose ports. To run against different services
 | `SPRING_DATA_REDIS_PORT` | `6379` |
 
 The Maven tests run without the local containers or database credentials.
-
-### Local infrastructure
-
-Start Docker with Compose v2. From the repository root, copy `.env.example` to `.env` on first use and replace the placeholder with a password for your local PostgreSQL instance. Git ignores `.env`.
-
-```sh
-cp .env.example .env
-```
-
-Start the stack and check container health:
-
-```sh
-docker compose up -d
-docker compose ps
-```
-
-Wait for Kafka, PostgreSQL, and Redis to report `healthy`. Connect from the development machine using these addresses:
-
-| Service | Local address |
-| --- | --- |
-| Kafka | `127.0.0.1:9092` |
-| PostgreSQL | `127.0.0.1:5432` with database and user `tickerforge` and the password from `.env` |
-| Redis | `127.0.0.1:6379` |
-
-Stop and remove the containers with `docker compose down`. The named volumes retain data across restarts and container recreation. Running `docker compose down -v` intentionally deletes all three local volumes.
 
 ## Continuous integration
 
