@@ -9,13 +9,13 @@ Do not create every planned service in the first milestone.
 ## Repository and build structure
 
 - Use a monorepo with independently buildable services under `services/`.
-- The first service is `services/market-data-service/`, with its own Maven POM, source tree and Maven Wrapper (preferred).
+- The first service is `services/market-data-service/`, with its own Maven POM, source tree and Maven Wrapper.
 - Java package: `com.tickerforge.marketdata`; Maven group: `com.tickerforge`; artifact: `market-data-service`.
 - Keep context and agent instructions at repository level.
-- Introduce root `compose.yaml` in TS-002 and `.github/workflows/` in TS-004.
+- Introduce root `compose.yaml` in TS-002.
 - Do not introduce a root Maven parent POM or shared Java libraries until justified.
 - Future trading, portfolio, frontend and infrastructure directories are illustrative; their boundaries are not yet committed.
-- Basic GitHub Actions CI validates builds and tests in M1. Deployment automation is deferred.
+- The GitHub Actions workflow in `.github/workflows/ci.yml` builds and tests the market data service using its Maven Wrapper. Deployment automation is deferred.
 
 ## Logical data flow
 

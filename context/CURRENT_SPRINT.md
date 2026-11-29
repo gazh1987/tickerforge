@@ -1,4 +1,4 @@
-# Current Sprint — Initial delivery focus
+# Current Sprint — Foundation
 
 ## M1 — Foundation
 
@@ -14,9 +14,9 @@ Goal: Establish the repository, runnable market data service, reproducible local
 | TS-003 | Infrastructure connectivity | TS-002 |
 | TS-004 | Continuous integration | TS-001 |
 
-TS-001 is the initial assignment: create the repository and context, bootstrap Java 21 / Spring Boot / Maven in `services/market-data-service/`, verify build and startup, and push to GitHub. Include the updated context documentation and repository hygiene. Do not introduce infrastructure or CI in TS-001.
+The Java 21 Spring Boot service and its Maven Wrapper are in place under `services/market-data-service/` (TS-001). GitHub Actions validates the service build and tests, and the required CI check protects `main` (TS-004).
 
-TS-002 introduces Docker Compose with Kafka, PostgreSQL and Redis. TS-003 verifies Spring Boot connectivity and health checks. TS-004 introduces GitHub Actions build/test validation and branch protection where supported; it does not depend on TS-002 or TS-003.
+TS-002 introduces Docker Compose with Kafka, PostgreSQL and Redis. TS-003 verifies Spring Boot connectivity and health checks against that local infrastructure.
 
 No Alpaca integration, trading logic, cloud deployment or Kubernetes in M1.
 

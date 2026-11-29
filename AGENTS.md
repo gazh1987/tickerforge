@@ -14,7 +14,7 @@ Before making changes, read:
 
 Use the roadmap to understand project direction. GitHub Issues are authoritative for active ticket scope, acceptance criteria and status. Tickets use `TS-XXX`; parent epics use `EP-XX`. If the assigned issue is unavailable, ask for its description rather than guessing.
 
-The repository is a monorepo. The first independently buildable Maven service is `services/market-data-service/` (package `com.tickerforge.marketdata`). Run service-specific Maven commands from its directory. Do not introduce a root parent POM or shared modules without approval.
+The repository is a monorepo. The first independently buildable Maven service is `services/market-data-service/` (package `com.tickerforge.marketdata`). Run service-specific Maven commands from its directory using `./mvnw`. Do not introduce a root parent POM or shared modules without approval.
 
 Work on one assigned ticket at a time. Do not silently expand a ticket or update GitHub issue status without authorization.
 
@@ -25,6 +25,7 @@ Work on one assigned ticket at a time. Do not silently expand a ticket or update
 - Do not change an agreed architectural decision without raising the impact and getting approval.
 - Prefer the simplest design that satisfies the current requirements; do not build speculative abstractions.
 - Keep changes small, readable, testable, and consistent with existing conventions.
+- Use a feature branch for changes intended for `main`. Follow the merge requirements in [Engineering Principles](context/ENGINEERING_PRINCIPLES.md#continuous-integration).
 - Add or update tests with behaviour changes. Do not claim tests passed unless they were run.
 - Do not add credentials, tokens, private keys, or real `.env` files to version control.
 - Keep secrets out of logs, exception messages, test fixtures, and documentation.

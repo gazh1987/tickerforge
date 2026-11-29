@@ -49,9 +49,9 @@ These principles guide implementation and review. They are constraints on qualit
 
 ## Continuous integration
 
-- Introduce GitHub Actions CI during M1 (TS-004), using Java 21 and Maven dependency caching.
-- Validate builds and tests on pushes to main and pull requests targeting main.
-- Require passing CI through branch protection where supported.
+- GitHub Actions validates builds and tests on pushes to `main` and pull requests targeting `main`, using Java 21 and Maven dependency caching.
+- Before merging into `main`, the PR branch must be up to date with `main` and pass **Market Data Maven Verify**.
+- Pin GitHub Actions to full commit SHAs. Dependabot checks for action updates weekly and opens pull requests for review and CI validation.
 - Keep CI reproducible and independent of live Alpaca credentials; introduce test infrastructure when needed.
 - Defer deployment, image publishing and cloud automation to later work.
 
