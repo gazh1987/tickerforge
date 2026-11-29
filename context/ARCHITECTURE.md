@@ -12,7 +12,7 @@ Do not create every planned service in the first milestone.
 - The first service is `services/market-data-service/`, with its own Maven POM, source tree and Maven Wrapper.
 - Java package: `com.tickerforge.marketdata`; Maven group: `com.tickerforge`; artifact: `market-data-service`.
 - Keep context and agent instructions at repository level.
-- Introduce root `compose.yaml` in TS-002.
+- The root `compose.yaml` defines the local infrastructure.
 - Do not introduce a root Maven parent POM or shared Java libraries until justified.
 - Future trading, portfolio, frontend and infrastructure directories are illustrative; their boundaries are not yet committed.
 - The GitHub Actions workflow in `.github/workflows/ci.yml` builds and tests the market data service using its Maven Wrapper. Deployment automation is deferred.
@@ -104,7 +104,7 @@ This is a logical view, not a requirement to deploy each box as a separate proce
 ## Initial deployment shape
 
 - Application code runs locally in the JVM during early development.
-- Docker Compose runs one Kafka broker alongside PostgreSQL and Redis for local development (TS-002). See the [roadmap](PRODUCT_BACKLOG.md#kafka-failover) for the later failover exercise.
+- Docker Compose runs one Apache Kafka broker in KRaft mode alongside PostgreSQL and Redis for local development (TS-002). See the [roadmap](PRODUCT_BACKLOG.md#kafka-failover) for the later failover exercise.
 - Containerize application services when useful for integration testing and deployment practice.
 - Kubernetes and AWS are later delivery goals, not prerequisites for the first working pipeline.
 
@@ -112,7 +112,6 @@ This is a logical view, not a requirement to deploy each box as a separate proce
 
 The following should be decided when the relevant work is scheduled, not guessed in advance:
 
-- Kafka distribution and container image.
 - Exact topic names, partition counts, replication settings, and retention.
 - Event serialization format and schema evolution mechanism.
 - PostgreSQL access approach (JDBC, Spring Data JDBC, or JPA) based on use cases.
