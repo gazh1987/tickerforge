@@ -57,20 +57,39 @@ The context directory is the maintained project brief: it records current intent
 
 Install JDK 21 and confirm `java -version` reports version 21. The Maven Wrapper downloads the pinned Maven version on its first run.
 
-From the repository root, build and test the market data service:
+### Market data service
+
+Start the [local infrastructure](#local-infrastructure) first so the app's health checks can reach all three services. From the repository root, export the local PostgreSQL password and build and run the app:
 
 ```sh
+set -a
+. ./.env
+set +a
 cd services/market-data-service
 ./mvnw clean verify
-```
-
-Run the packaged application from the same directory:
-
-```sh
 java -jar target/market-data-service-0.0.1-SNAPSHOT.jar
 ```
 
-Look for `Started MarketDataApplication` in the log. The application starts a Spring context and exits on its own. This initial startup requires only the JDK and the packaged JAR.
+From a second terminal, check the app's connection to each dependency:
+
+```sh
+curl -i http://127.0.0.1:8080/actuator/health
+```
+
+Look for HTTP `200` and `UP` for `kafka`, `db` (PostgreSQL), and `redis`. If a dependency is unavailable, the endpoint returns HTTP `503` and marks the affected component `DOWN`. Stop the app with Ctrl+C.
+
+The defaults point to the local Compose ports. To run against different services, set these environment variables before starting the app:
+
+| Variable | Default |
+| --- | --- |
+| `SPRING_KAFKA_BOOTSTRAP_SERVERS` | `127.0.0.1:9092` |
+| `SPRING_DATASOURCE_URL` | `jdbc:postgresql://127.0.0.1:5432/tickerforge` |
+| `SPRING_DATASOURCE_USERNAME` | `tickerforge` |
+| `POSTGRES_PASSWORD` | Set in local `.env` |
+| `SPRING_DATA_REDIS_HOST` | `127.0.0.1` |
+| `SPRING_DATA_REDIS_PORT` | `6379` |
+
+The Maven tests run without the local containers or database credentials.
 
 ### Local infrastructure
 
