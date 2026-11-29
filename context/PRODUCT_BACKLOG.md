@@ -32,6 +32,10 @@ Future milestones and epic boundaries may be refined as work progresses.
 
 TS-002 uses one Kafka broker for day-to-day local development. Under EP-06, add a separate exercise with three Kafka nodes that each act as a broker and controller. Stop the broker leading a test partition and verify that another broker takes over and producers and consumers resume.
 
+## Market-wide scanner
+
+Start with a small configurable watchlist under EP-02. Under EP-06, replay recorded market events at increasing rates and measure throughput, processing lag, and how quickly the dashboard catches up after bursts or interruptions. Use those results to expand toward tracking every US equity symbol available on the selected Alpaca feed, subject to feed coverage and subscription limits.
+
 ## GitHub conventions
 
 - Ticket titles: `TS-XXX — Title`; epic titles: `EP-XX — Title`. These identifiers are separate from GitHub issue numbers.
