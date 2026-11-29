@@ -57,9 +57,34 @@ The context directory is the maintained project brief: it records current intent
 
 Install JDK 21 and confirm `java -version` reports version 21. The Maven Wrapper downloads the pinned Maven version on its first run.
 
+### Local infrastructure
+
+On macOS, open Docker Desktop from Applications or run `open -a Docker` in a terminal. Keep Docker Desktop running in the background. Run `docker info` and wait until it shows the Server section before continuing.
+
+On first use, choose a password for local PostgreSQL before creating `.env`. From the repository root, create the file with `nano .env` and add a line beginning with `POSTGRES_PASSWORD=`, followed by your chosen password. The file is read by both Compose and the shell, so use letters and digits for straightforward quoting.
+
+Save `.env` before starting Compose. Git ignores `.env`, and `.env.example` is the shared template. If you already have a local database and want to change its password, follow the [PostgreSQL troubleshooting steps](#troubleshoot-postgresql-authentication).
+
+Start the stack and check container health:
+
+```sh
+docker compose up -d
+docker compose ps
+```
+
+Wait for Kafka, PostgreSQL, and Redis to report `healthy`. Connect from the development machine using these addresses:
+
+| Service | Local address |
+| --- | --- |
+| Kafka | `127.0.0.1:9092` |
+| PostgreSQL | `127.0.0.1:5432` with database and user `tickerforge` and the password from `.env` |
+| Redis | `127.0.0.1:6379` |
+
+Stop and remove the containers with `docker compose down`. The named volumes retain data across restarts and container recreation. Running `docker compose down -v` intentionally deletes all three local volumes.
+
 ### Market data service
 
-Start the [local infrastructure](#local-infrastructure) first so the app's health checks can reach all three services. From the repository root, export the local PostgreSQL password and build and run the app:
+Once Kafka, PostgreSQL, and Redis are healthy, export the local PostgreSQL password from the repository root, then build and run the app in the local JVM:
 
 ```sh
 set -a
@@ -91,30 +116,19 @@ The defaults point to the local Compose ports. To run against different services
 
 The Maven tests run without the local containers or database credentials.
 
-### Local infrastructure
+#### Troubleshoot PostgreSQL authentication
 
-Start Docker with Compose v2. From the repository root, copy `.env.example` to `.env` on first use and replace the placeholder with a password for your local PostgreSQL instance. Git ignores `.env`.
+If `db` reports `DOWN` while the PostgreSQL container is healthy, restart the Market Data service using the commands above so Java inherits `POSTGRES_PASSWORD` from `.env`.
 
-```sh
-cp .env.example .env
-```
+If the service logs still report `password authentication failed` for `tickerforge`, the database role may have a different password. The PostgreSQL image reads `POSTGRES_PASSWORD` when it initializes an empty data volume. Changing `.env` and restarting Compose leaves the existing role password in place.
 
-Start the stack and check container health:
+From the repository root, update the role password in place to preserve your local data:
 
 ```sh
-docker compose up -d
-docker compose ps
+docker compose exec postgres psql -U tickerforge -d tickerforge -c '\password tickerforge'
 ```
 
-Wait for Kafka, PostgreSQL, and Redis to report `healthy`. Connect from the development machine using these addresses:
-
-| Service | Local address |
-| --- | --- |
-| Kafka | `127.0.0.1:9092` |
-| PostgreSQL | `127.0.0.1:5432` with database and user `tickerforge` and the password from `.env` |
-| Redis | `127.0.0.1:6379` |
-
-Stop and remove the containers with `docker compose down`. The named volumes retain data across restarts and container recreation. Running `docker compose down -v` intentionally deletes all three local volumes.
+At both prompts, enter the password from `.env`. Then restart the Market Data service using the commands above and check that `/actuator/health` returns HTTP `200` with `db` reporting `UP`.
 
 ## Continuous integration
 
