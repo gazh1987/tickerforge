@@ -70,6 +70,10 @@ java -jar target/market-data-service-0.0.1-SNAPSHOT.jar
 
 Look for `Started MarketDataApplication` in the log. The application starts a Spring context and exits on its own. This initial startup requires only the JDK and the packaged JAR.
 
+## Continuous integration
+
+GitHub Actions runs `./mvnw --batch-mode --no-transfer-progress clean verify` for the market data service on pushes to `main` and pull requests targeting `main`. The workflow uses Java 21 and caches Maven dependencies.
+
 ## Working agreement
 
 Work from the assigned GitHub issue in TickerForge Engineering. Implement one ticket at a time, satisfy its acceptance criteria, add or update tests, and document meaningful changes. Prefer small, reviewable commits.
