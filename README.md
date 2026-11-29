@@ -61,11 +61,9 @@ Install JDK 21 and confirm `java -version` reports version 21. The Maven Wrapper
 
 On macOS, open Docker Desktop from Applications or run `open -a Docker` in a terminal. Keep Docker Desktop running in the background. Run `docker info` and wait until it shows the Server section before continuing.
 
-From the repository root, copy `.env.example` to `.env` on first use and replace the placeholder with a password for your local PostgreSQL instance. Git ignores `.env`.
+On first use, choose a password for local PostgreSQL before creating `.env`. From the repository root, create the file with `nano .env` and add a line beginning with `POSTGRES_PASSWORD=`, followed by your chosen password. The file is read by both Compose and the shell, so use letters and digits for straightforward quoting.
 
-```sh
-cp .env.example .env
-```
+Save `.env` before starting Compose. Git ignores `.env`, and `.env.example` is the shared template. If you already have a local database and want to change its password, follow the [PostgreSQL troubleshooting steps](#troubleshoot-postgresql-authentication).
 
 Start the stack and check container health:
 
@@ -117,6 +115,20 @@ The defaults point to the local Compose ports. To run against different services
 | `SPRING_DATA_REDIS_PORT` | `6379` |
 
 The Maven tests run without the local containers or database credentials.
+
+#### Troubleshoot PostgreSQL authentication
+
+If `db` reports `DOWN` while the PostgreSQL container is healthy, restart the Market Data service using the commands above so Java inherits `POSTGRES_PASSWORD` from `.env`.
+
+If the service logs still report `password authentication failed` for `tickerforge`, the database role may have a different password. The PostgreSQL image reads `POSTGRES_PASSWORD` when it initializes an empty data volume. Changing `.env` and restarting Compose leaves the existing role password in place.
+
+From the repository root, update the role password in place to preserve your local data:
+
+```sh
+docker compose exec postgres psql -U tickerforge -d tickerforge -c '\password tickerforge'
+```
+
+At both prompts, enter the password from `.env`. Then restart the Market Data service using the commands above and check that `/actuator/health` returns HTTP `200` with `db` reporting `UP`.
 
 ## Continuous integration
 
