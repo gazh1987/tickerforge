@@ -130,6 +130,16 @@ docker compose exec postgres psql -U tickerforge -d tickerforge -c '\password ti
 
 At both prompts, enter the password from `.env`. Then restart the Market Data service using the commands above and check that `/actuator/health` returns HTTP `200` with `db` reporting `UP`.
 
+#### Publish and verify a sample trade
+
+With local Kafka healthy, run this from `services/market-data-service`:
+
+```sh
+./mvnw -Dtest=SampleTradeKafkaTest -DsampleTrade=true test
+```
+
+The check publishes one synthetic AAPL trade to the dedicated `market-data.trades.test.v1` topic using `AAPL` as its key. It reads the same Kafka record back and verifies the key, schema version, symbol, price, quantity, and both UTC timestamps. The publisher's default topic for application use is `market-data.trades.v1`. The test overrides it for each run.
+
 ## Continuous integration
 
 GitHub Actions runs `./mvnw --batch-mode --no-transfer-progress clean verify` for the market data service on pushes to `main` and pull requests targeting `main`. The workflow uses Java 21 and caches Maven dependencies.
