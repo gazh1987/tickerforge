@@ -33,7 +33,7 @@ Work on one assigned ticket at a time. Do not silently expand a ticket or update
 - Treat PostgreSQL as the source of truth for financial state. Redis is derived, disposable state.
 - Preserve event identity and source timestamps when handling market data.
 - Consider retries, duplicate delivery, ordering, stale data, and failure recovery when working on asynchronous flows.
-- Update the relevant context or README documentation when an approved decision or project behaviour changes.
+- Before completing each ticket, check whether it changes project behaviour, architecture, setup instructions, or contributor workflow. Update the relevant README, context files, or agent instructions in the same PR.
 
 ## Completion report
 
@@ -44,5 +44,6 @@ When a ticket is complete, report:
 3. Tests and commands actually run, including results.
 4. Any known limitations or follow-up work.
 5. Whether the ticket's acceptance criteria are met.
+6. Which documentation was updated, or why no documentation changes were needed.
 
 Do not mark issues complete based only on code generation; verify them. The architect/PM reviews acceptance before the next ticket begins.
