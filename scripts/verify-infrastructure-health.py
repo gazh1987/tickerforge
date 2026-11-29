@@ -1,4 +1,14 @@
-"""Verify the packaged service's health against a temporary Compose project."""
+"""Verify Actuator health against a temporary Docker Compose stack.
+
+Start Kafka, PostgreSQL, Redis, and the packaged Spring Boot app. Check
+that /actuator/health returns HTTP 200 with all three dependencies UP.
+Stop each dependency in turn and expect HTTP 503 with only that dependency
+DOWN, then restart it and expect HTTP 200 again.
+
+Each check polls to allow time for startup or recovery. A failed check
+fails the CI job. The app, test containers, and test volumes are cleaned
+up even when a check fails.
+"""
 
 import json
 import os
