@@ -120,6 +120,8 @@ Stop and remove the containers with `docker compose down`. The named volumes ret
 
 GitHub Actions runs `./mvnw --batch-mode --no-transfer-progress clean verify` for the market data service on pushes to `main` and pull requests targeting `main`. The workflow uses Java 21 and caches Maven dependencies.
 
+CI also runs `python3 scripts/verify-infrastructure-health.py` from the repository root after building the JAR. The check starts a temporary Compose project, verifies the health endpoint during a separate outage and recovery for each dependency, then removes the test containers and volumes. To run it locally, build the JAR first and run `docker compose down` to free the standard infrastructure ports. Your development volumes are retained.
+
 Dependabot checks GitHub Actions versions weekly and opens pull requests for available updates.
 
 ## Working agreement

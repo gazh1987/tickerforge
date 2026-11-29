@@ -52,7 +52,7 @@ These principles guide implementation and review. They are constraints on qualit
 - GitHub Actions validates builds and tests on pushes to `main` and pull requests targeting `main`, using Java 21 and Maven dependency caching.
 - Before merging into `main`, the PR branch must be up to date with `main` and pass **Market Data Maven Verify**.
 - Pin GitHub Actions to full commit SHAs. Dependabot checks for action updates weekly and opens pull requests for review and CI validation.
-- Keep CI reproducible and independent of live Alpaca credentials; introduce test infrastructure when needed.
+- Keep CI independent of live Alpaca credentials. The infrastructure health check uses an isolated Compose project and verifies each dependency's outage and recovery.
 - Defer deployment, image publishing and cloud automation to later work.
 
 ## Review standard
