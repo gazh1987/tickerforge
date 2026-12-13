@@ -33,11 +33,13 @@ class AlpacaTradeStreamTest {
     private final AlpacaTradeStream.Session session =
             new AlpacaTradeStream.Session(json, "iex", List.of("AAPL", "MSFT"), "fixture-key", "fixture-secret", prices);
 
+    /** Makes outbound WebSocket commands complete successfully in the tests. */
     @BeforeEach
     void stubSends() {
         when(socket.sendText(any(), eq(true))).thenReturn(CompletableFuture.completedFuture(socket));
     }
 
+    /** Verifies ordered authentication and subscription, fragmented input, and receipt of a batched trade. */
     @Test
     void authenticatesThenSubscribesAndReceivesABatchedTrade(CapturedOutput output) {
         session.onOpen(socket);
@@ -67,6 +69,7 @@ class AlpacaTradeStreamTest {
                 .doesNotContain("fixture-key", "fixture-secret");
     }
 
+    /** Verifies that REST seeds the price and older messages cannot overwrite newer trades. */
     @Test
     void seedsTheLatestPriceAndKeepsNewerTradesWhenMessagesArriveOutOfOrder() {
         session.loadSnapshot("""
@@ -87,6 +90,7 @@ class AlpacaTradeStreamTest {
                 "AAPL", new BigDecimal("189.55"), Instant.parse("2026-12-11T15:00:02Z"), "iex"));
     }
 
+    /** Verifies that the listener closes the connection if Alpaca omits a requested symbol. */
     @Test
     void rejectsAnIncompleteSubscription() {
         message("[{\"T\":\"success\",\"msg\":\"connected\"},{\"T\":\"success\",\"msg\":\"authenticated\"}]");
@@ -97,6 +101,7 @@ class AlpacaTradeStreamTest {
         verify(socket).abort();
     }
 
+    /** Verifies that provider errors are reported without exposing their response payload. */
     @Test
     void reportsProviderErrorWithoutLoggingItsPayload(CapturedOutput output) {
         message("[{\"T\":\"success\",\"msg\":\"connected\"}]");
@@ -107,6 +112,7 @@ class AlpacaTradeStreamTest {
         verify(socket).abort();
     }
 
+    /** Delivers a complete text frame to the listener. */
     private void message(String body) {
         session.onText(socket, body, true);
     }

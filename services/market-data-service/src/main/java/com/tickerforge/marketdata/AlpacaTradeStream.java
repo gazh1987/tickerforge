@@ -43,6 +43,7 @@ class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
     private final Session session;
     private WebSocket socket;
 
+    /** Validates feed settings and prepares an Alpaca session. */
     AlpacaTradeStream(ObjectMapper json, LatestTradePrices prices,
                       @Value("${tickerforge.alpaca.feed}") String feed,
                       @Value("${tickerforge.alpaca.symbols}") String watchlist,
@@ -67,6 +68,7 @@ class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
         session = new Session(json, feed, symbols, key, secret, prices);
     }
 
+    /** Connects, confirms the trade subscription, and loads initial stock prices. */
     @Override
     public void run(ApplicationArguments args) throws InterruptedException {
         CompletableFuture<WebSocket> connecting = http.newWebSocketBuilder()
@@ -98,6 +100,7 @@ class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
         }
     }
 
+    /** Fetches a REST snapshot for the watchlist and logs a warning if it fails. */
     private void loadLatestTrades() throws InterruptedException {
         URI uri = URI.create("https://data.alpaca.markets/v2/stocks/trades/latest?feed=" + feed
                 + "&symbols=" + String.join(",", session.symbols));
@@ -119,6 +122,7 @@ class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
         }
     }
 
+    /** Aborts the WebSocket and shuts down the HTTP client. */
     @Override
     public void close() {
         if (socket != null) {
@@ -143,6 +147,7 @@ class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
         private boolean subscriptionSent;
         private boolean firstTradeReceived;
 
+        /** Creates a listener using the configured watchlist, credentials, and price store. */
         Session(ObjectMapper json, String feed, List<String> symbols, String key, String secret,
                 LatestTradePrices prices) {
             this.json = json;
@@ -154,6 +159,7 @@ class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
             this.secret = secret;
         }
 
+        /** Applies the REST snapshot for symbols on the watchlist. */
         void loadSnapshot(String body) {
             JsonNode trades = messages.readTree(body).path("trades");
             for (String symbol : symbols) {
@@ -164,6 +170,7 @@ class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
             }
         }
 
+        /** Validates the price, updates the price store, and returns the trade timestamp. */
         private Instant recordTrade(String symbol, JsonNode trade) {
             JsonNode price = trade.path("p");
             if (!price.isNumber() || price.decimalValue().signum() <= 0) {
@@ -174,11 +181,13 @@ class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
             return eventTime;
         }
 
+        /** Requests the first WebSocket callback. */
         @Override
         public void onOpen(WebSocket connection) {
             connection.request(1);
         }
 
+        /** Assembles text fragments, processes complete batches, and requests the next callback. */
         @Override
         public CompletableFuture<Void> onText(WebSocket connection, CharSequence data, boolean last) {
             try {
@@ -206,6 +215,7 @@ class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
             return CompletableFuture.completedFuture(null);
         }
 
+        /** Processes authentication, subscription, trade, and error messages from Alpaca. */
         private void handle(WebSocket connection, JsonNode message) {
             switch (message.path("T").asString()) {
                 case "success" -> {
@@ -246,6 +256,7 @@ class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
             }
         }
 
+        /** Sends a JSON command and aborts the connection if the send fails. */
         private void send(WebSocket connection, Map<String, ?> message) {
             connection.sendText(json.writeValueAsString(message), true).whenComplete((sent, failure) -> {
                 if (failure != null) {
@@ -254,22 +265,26 @@ class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
             });
         }
 
+        /** Reports the WebSocket close status and completes the close callback. */
         @Override
         public CompletableFuture<Void> onClose(WebSocket connection, int statusCode, String reason) {
             disconnected("Alpaca WebSocket closed with status " + statusCode);
             return CompletableFuture.completedFuture(null);
         }
 
+        /** Reports a transport error without exposing underlying connection details. */
         @Override
         public void onError(WebSocket connection, Throwable error) {
             fail(connection, "Alpaca WebSocket connection failed");
         }
 
+        /** Reports the failure and aborts the WebSocket. */
         private void fail(WebSocket connection, String reason) {
             disconnected(reason);
             connection.abort();
         }
 
+        /** Fails a pending subscription or logs a disconnect after confirmation. */
         private void disconnected(String reason) {
             // Restart the service to recover an established connection until TS-008
             // adds automatic reconnect and resubscription.
@@ -280,6 +295,7 @@ class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
     }
 
     private static final class StreamFailure extends RuntimeException {
+        /** Creates a stream failure with a message suitable for logging. */
         StreamFailure(String message) {
             super(message);
         }

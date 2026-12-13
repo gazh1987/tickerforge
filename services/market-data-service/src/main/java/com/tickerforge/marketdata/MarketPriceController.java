@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 class MarketPriceController {
     private final LatestTradePrices prices;
 
+    /** Creates a controller backed by the shared latest-price store. */
     MarketPriceController(LatestTradePrices prices) {
         this.prices = prices;
     }

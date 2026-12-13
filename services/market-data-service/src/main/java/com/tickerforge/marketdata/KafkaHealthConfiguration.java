@@ -19,11 +19,13 @@ class KafkaHealthConfiguration {
     // Bound the probe so an unreachable broker does not hold up the Actuator response.
     private static final int HEALTH_TIMEOUT_MILLIS = 2_000;
 
+    /** Creates a dedicated admin client from the service's Kafka settings. */
     @Bean(destroyMethod = "close")
     Admin kafkaHealthAdmin(KafkaAdmin kafkaAdmin) {
         return Admin.create(kafkaAdmin.getConfigurationProperties());
     }
 
+    /** Reports Kafka as up when the bounded lookup returns at least one broker. */
     @Bean
     HealthIndicator kafkaHealthIndicator(Admin kafkaHealthAdmin) {
         return () -> {

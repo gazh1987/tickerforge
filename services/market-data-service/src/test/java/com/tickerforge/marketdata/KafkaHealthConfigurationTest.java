@@ -23,6 +23,7 @@ class KafkaHealthConfigurationTest {
     private final Admin admin = mock(Admin.class);
     private final KafkaHealthConfiguration configuration = new KafkaHealthConfiguration();
 
+    /** Verifies that a successful broker lookup reports Kafka as up. */
     @Test
     void reportsUpWhenKafkaReturnsBrokers() {
         givenClusterNodes(KafkaFuture.completedFuture(List.of(new Node(1, "localhost", 9092))));
@@ -30,6 +31,7 @@ class KafkaHealthConfigurationTest {
         assertThat(configuration.kafkaHealthIndicator(admin).health().getStatus()).isEqualTo(Status.UP);
     }
 
+    /** Verifies that an empty broker list reports Kafka as down. */
     @Test
     void reportsDownWhenKafkaReturnsNoBrokers() {
         givenClusterNodes(KafkaFuture.completedFuture(List.of()));
@@ -37,6 +39,7 @@ class KafkaHealthConfigurationTest {
         assertThat(configuration.kafkaHealthIndicator(admin).health().getStatus()).isEqualTo(Status.DOWN);
     }
 
+    /** Verifies that a broker lookup failure reports Kafka as down without returning connection details. */
     @Test
     void reportsDownWithoutExposingConnectionDetailsWhenKafkaFails() {
         var failedLookup = new KafkaFutureImpl<Collection<Node>>();
@@ -49,6 +52,7 @@ class KafkaHealthConfigurationTest {
         assertThat(health.getDetails()).isEmpty();
     }
 
+    /** Stubs the Kafka admin client with the supplied lookup result. */
     private void givenClusterNodes(KafkaFuture<Collection<Node>> nodes) {
         var cluster = mock(DescribeClusterResult.class);
         when(cluster.nodes()).thenReturn(nodes);

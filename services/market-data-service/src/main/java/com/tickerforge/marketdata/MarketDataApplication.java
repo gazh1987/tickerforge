@@ -7,6 +7,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class MarketDataApplication {
 
+    /** Starts Spring Boot with the supplied command-line arguments. */
     public static void main(String[] args) {
         SpringApplication.run(MarketDataApplication.class, args);
     }

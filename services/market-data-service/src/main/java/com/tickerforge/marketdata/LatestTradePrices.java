@@ -19,6 +19,7 @@ class LatestTradePrices {
                 (current, candidate) -> candidate.tradeTime().isAfter(current.tradeTime()) ? candidate : current);
     }
 
+    /** Returns the stored price for a symbol, or null until one is available. */
     Price find(String symbol) {
         return prices.get(symbol);
     }

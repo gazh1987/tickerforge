@@ -38,6 +38,7 @@ class SampleTradeKafkaTest {
     @Value("${spring.kafka.bootstrap-servers}")
     private String bootstrapServers;
 
+    /** Publishes a synthetic trade and checks the stored Kafka key and payload. */
     @Test
     void publishesAndReadsBackTheSampleTrade() throws Exception {
         Instant ingestionTime = Instant.now();
@@ -58,6 +59,7 @@ class SampleTradeKafkaTest {
         assertThat(event.get("ingestionTime").stringValue()).isEqualTo(trade.ingestionTime().toString());
     }
 
+    /** Reads the exact topic, partition, and offset returned by the producer. */
     private ConsumerRecord<String, String> readPublishedRecord(RecordMetadata metadata) {
         TopicPartition partition = new TopicPartition(metadata.topic(), metadata.partition());
         try (var consumer = new KafkaConsumer<>(

@@ -7,6 +7,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 @SpringBootTest
 class MarketDataApplicationTest {
 
+    /** Verifies that Spring can assemble and start the application context. */
     @Test
     void contextLoads() {
     }

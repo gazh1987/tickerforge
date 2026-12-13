@@ -14,6 +14,7 @@ public class TradePublisher {
     private final ObjectMapper json;
     private final String topic;
 
+    /** Creates a publisher for the configured topic using Spring's Kafka client and JSON mapper. */
     public TradePublisher(KafkaTemplate<String, String> kafka, ObjectMapper json,
                           @Value("${tickerforge.kafka.trade-topic:market-data.trades.v1}") String topic) {
         this.kafka = kafka;
