@@ -1,4 +1,4 @@
-package com.tickerforge.marketdata;
+package com.tickerforge.marketdata.kafka;
 
 import java.util.Collection;
 import java.util.List;

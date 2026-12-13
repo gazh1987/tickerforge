@@ -1,4 +1,4 @@
-package com.tickerforge.marketdata;
+package com.tickerforge.marketdata.kafka;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.fail;

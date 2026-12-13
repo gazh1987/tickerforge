@@ -11,6 +11,7 @@ Do not create every planned service in the first milestone.
 - Use a monorepo with independently buildable services under `services/`.
 - The first service is `services/market-data-service/`, with its own Maven POM, source tree and Maven Wrapper.
 - Java package: `com.tickerforge.marketdata`; Maven group: `com.tickerforge`; artifact: `market-data-service`.
+- The Spring Boot entry point stays in the root Java package. Its `alpaca`, `kafka`, and `price` subpackages contain provider connectivity, Kafka publishing and health, and latest-price storage and HTTP lookups, respectively. Tests mirror those packages.
 - Keep context and agent instructions at repository level.
 - The root `compose.yaml` defines the local infrastructure.
 - Do not introduce a root Maven parent POM or shared Java libraries until justified.

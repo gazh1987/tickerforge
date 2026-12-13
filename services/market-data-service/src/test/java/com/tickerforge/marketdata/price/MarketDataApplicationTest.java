@@ -1,4 +1,4 @@
-package com.tickerforge.marketdata;
+package com.tickerforge.marketdata.price;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
