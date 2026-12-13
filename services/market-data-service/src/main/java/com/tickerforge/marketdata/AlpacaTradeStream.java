@@ -187,7 +187,10 @@ class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
             connection.request(1);
         }
 
-        /** Assembles text fragments, processes complete batches, and requests the next callback. */
+        /**
+         * Called by the WebSocket client when Alpaca sends a trade or other text message.
+         * Assembles any fragments, then processes the complete batch and updates the latest prices.
+         */
         @Override
         public CompletableFuture<Void> onText(WebSocket connection, CharSequence data, boolean last) {
             try {
