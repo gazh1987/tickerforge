@@ -1,4 +1,4 @@
-package com.tickerforge.marketdata;
+package com.tickerforge.marketdata.kafka;
 
 import java.math.BigDecimal;
 import java.time.Instant;

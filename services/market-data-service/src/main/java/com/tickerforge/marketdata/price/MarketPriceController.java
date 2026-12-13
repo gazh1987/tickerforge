@@ -1,4 +1,4 @@
-package com.tickerforge.marketdata;
+package com.tickerforge.marketdata.price;
 
 import java.util.Locale;
 import org.springframework.http.ResponseEntity;

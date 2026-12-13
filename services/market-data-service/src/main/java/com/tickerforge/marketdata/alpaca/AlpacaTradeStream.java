@@ -1,5 +1,6 @@
-package com.tickerforge.marketdata;
+package com.tickerforge.marketdata.alpaca;
 
+import com.tickerforge.marketdata.price.LatestTradePrices;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
