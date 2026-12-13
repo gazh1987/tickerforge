@@ -38,7 +38,10 @@ class SampleTradeKafkaTest {
     @Value("${spring.kafka.bootstrap-servers}")
     private String bootstrapServers;
 
-    /** Publishes a synthetic trade and checks the stored Kafka key and payload. */
+    /**
+     * Runs when the sampleTrade system property is true. It publishes and reads back a synthetic trade to
+     * prove the configured broker preserves the expected key and payload.
+     */
     @Test
     void publishesAndReadsBackTheSampleTrade() throws Exception {
         Instant ingestionTime = Instant.now();
@@ -59,7 +62,10 @@ class SampleTradeKafkaTest {
         assertThat(event.get("ingestionTime").stringValue()).isEqualTo(trade.ingestionTime().toString());
     }
 
-    /** Reads the exact topic, partition, and offset returned by the producer. */
+    /**
+     * Called after Kafka acknowledges the send. It reads the acknowledged partition and offset so an event
+     * left by a previous test run cannot satisfy the read-back check.
+     */
     private ConsumerRecord<String, String> readPublishedRecord(RecordMetadata metadata) {
         TopicPartition partition = new TopicPartition(metadata.topic(), metadata.partition());
         try (var consumer = new KafkaConsumer<>(

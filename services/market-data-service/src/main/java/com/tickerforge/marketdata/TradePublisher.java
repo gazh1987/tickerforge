@@ -14,7 +14,10 @@ public class TradePublisher {
     private final ObjectMapper json;
     private final String topic;
 
-    /** Creates a publisher for the configured topic using Spring's Kafka client and JSON mapper. */
+    /**
+     * Spring calls this constructor at startup to supply the Kafka client, JSON mapper, and configured topic
+     * used for publishing trade events.
+     */
     public TradePublisher(KafkaTemplate<String, String> kafka, ObjectMapper json,
                           @Value("${tickerforge.kafka.trade-topic:market-data.trades.v1}") String topic) {
         this.kafka = kafka;
@@ -23,7 +26,8 @@ public class TradePublisher {
     }
 
     /**
-     * Sends the trade keyed by symbol so trades for the same instrument share a partition.
+     * Called when a caller has a trade to publish, currently by the opt-in sample test. Sends the trade
+     * keyed by symbol so trades for the same instrument share a partition.
      * The returned future reports the Kafka send result or failure.
      */
     public CompletableFuture<SendResult<String, String>> publish(TradeEvent trade) {

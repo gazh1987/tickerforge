@@ -33,13 +33,19 @@ class AlpacaTradeStreamTest {
     private final AlpacaTradeStream.Session session =
             new AlpacaTradeStream.Session(json, "iex", List.of("AAPL", "MSFT"), "fixture-key", "fixture-secret", prices);
 
-    /** Makes outbound WebSocket commands complete successfully in the tests. */
+    /**
+     * JUnit calls this before each test so outbound WebSocket commands complete through a mock without a
+     * network connection.
+     */
     @BeforeEach
     void stubSends() {
         when(socket.sendText(any(), eq(true))).thenReturn(CompletableFuture.completedFuture(socket));
     }
 
-    /** Verifies ordered authentication and subscription, fragmented input, and receipt of a batched trade. */
+    /**
+     * Runs in the unit suite to verify the listener sends authentication before subscription and can process a
+     * trade from fragmented, batched input.
+     */
     @Test
     void authenticatesThenSubscribesAndReceivesABatchedTrade(CapturedOutput output) {
         session.onOpen(socket);
@@ -69,7 +75,10 @@ class AlpacaTradeStreamTest {
                 .doesNotContain("fixture-key", "fixture-secret");
     }
 
-    /** Verifies that REST seeds the price and older messages cannot overwrite newer trades. */
+    /**
+     * Runs in the unit suite to check that REST seeds a price and that a newer live trade survives later
+     * delivery of older data from either source.
+     */
     @Test
     void seedsTheLatestPriceAndKeepsNewerTradesWhenMessagesArriveOutOfOrder() {
         session.loadSnapshot("""
@@ -90,7 +99,10 @@ class AlpacaTradeStreamTest {
                 "AAPL", new BigDecimal("189.55"), Instant.parse("2026-12-11T15:00:02Z"), "iex"));
     }
 
-    /** Verifies that the listener closes the connection if Alpaca omits a requested symbol. */
+    /**
+     * Runs in the unit suite to check that the listener closes a session when Alpaca confirms only part of the
+     * watchlist.
+     */
     @Test
     void rejectsAnIncompleteSubscription() {
         message("[{\"T\":\"success\",\"msg\":\"connected\"},{\"T\":\"success\",\"msg\":\"authenticated\"}]");
@@ -101,7 +113,10 @@ class AlpacaTradeStreamTest {
         verify(socket).abort();
     }
 
-    /** Verifies that provider errors are reported without exposing their response payload. */
+    /**
+     * Runs in the unit suite to check that a provider error is diagnosable without logging its response
+     * payload.
+     */
     @Test
     void reportsProviderErrorWithoutLoggingItsPayload(CapturedOutput output) {
         message("[{\"T\":\"success\",\"msg\":\"connected\"}]");
@@ -112,7 +127,10 @@ class AlpacaTradeStreamTest {
         verify(socket).abort();
     }
 
-    /** Delivers a complete text frame to the listener. */
+    /**
+     * Called by the tests to deliver a complete text message directly to the listener so they can exercise the
+     * callback without a live socket.
+     */
     private void message(String body) {
         session.onText(socket, body, true);
     }

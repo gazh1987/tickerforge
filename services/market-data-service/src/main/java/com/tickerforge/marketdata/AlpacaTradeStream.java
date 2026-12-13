@@ -30,7 +30,10 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.ObjectReader;
 
-/** Connects to Alpaca at startup and keeps the configured watchlist's latest trade prices current. */
+/**
+ * Spring starts this component when Alpaca is enabled so the price endpoint has an initial price and receives
+ * live updates.
+ */
 @Component
 @ConditionalOnProperty(name = "tickerforge.alpaca.enabled", havingValue = "true")
 class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
@@ -43,7 +46,10 @@ class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
     private final Session session;
     private WebSocket socket;
 
-    /** Validates feed settings and prepares an Alpaca session. */
+    /**
+     * Spring calls this constructor when Alpaca is enabled. It validates the settings and prepares the session
+     * before opening a connection.
+     */
     AlpacaTradeStream(ObjectMapper json, LatestTradePrices prices,
                       @Value("${tickerforge.alpaca.feed}") String feed,
                       @Value("${tickerforge.alpaca.symbols}") String watchlist,
@@ -68,7 +74,10 @@ class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
         session = new Session(json, feed, symbols, key, secret, prices);
     }
 
-    /** Connects, confirms the trade subscription, and loads initial stock prices. */
+    /**
+     * Spring Boot calls this startup runner to connect and confirm the trade subscription. It then loads
+     * initial prices for stock feeds so callers can see a price before the next trade.
+     */
     @Override
     public void run(ApplicationArguments args) throws InterruptedException {
         CompletableFuture<WebSocket> connecting = http.newWebSocketBuilder()
@@ -100,7 +109,10 @@ class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
         }
     }
 
-    /** Fetches a REST snapshot for the watchlist and logs a warning if it fails. */
+    /**
+     * Runs after subscription confirmation on a stock feed. It fetches the last trades on that feed to seed
+     * the price store and logs a warning if the lookup fails.
+     */
     private void loadLatestTrades() throws InterruptedException {
         URI uri = URI.create("https://data.alpaca.markets/v2/stocks/trades/latest?feed=" + feed
                 + "&symbols=" + String.join(",", session.symbols));
@@ -122,7 +134,10 @@ class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
         }
     }
 
-    /** Aborts the WebSocket and shuts down the HTTP client. */
+    /**
+     * Spring calls this when it destroys the component. It aborts the WebSocket and shuts down the HTTP client
+     * to release network resources.
+     */
     @Override
     public void close() {
         if (socket != null) {
@@ -131,7 +146,10 @@ class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
         http.shutdownNow();
     }
 
-    /** Handles Alpaca's connect, authenticate, and subscribe acknowledgements in order. */
+    /**
+     * Receives WebSocket callbacks after the connection starts and advances the session through authentication
+     * and subscription so trades can be accepted.
+     */
     static final class Session implements WebSocket.Listener {
         private static final int MAX_MESSAGE_CHARS = 1_048_576;
         private final ObjectMapper json;
@@ -147,7 +165,10 @@ class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
         private boolean subscriptionSent;
         private boolean firstTradeReceived;
 
-        /** Creates a listener using the configured watchlist, credentials, and price store. */
+        /**
+         * The stream creates this listener before opening the WebSocket so it can authenticate, confirm the
+         * watchlist, and write prices to the shared store.
+         */
         Session(ObjectMapper json, String feed, List<String> symbols, String key, String secret,
                 LatestTradePrices prices) {
             this.json = json;
@@ -159,7 +180,10 @@ class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
             this.secret = secret;
         }
 
-        /** Applies the REST snapshot for symbols on the watchlist. */
+        /**
+         * Called after a successful REST lookup. It applies the trades present for watchlist symbols so prices
+         * are available before the next live update.
+         */
         void loadSnapshot(String body) {
             JsonNode trades = messages.readTree(body).path("trades");
             for (String symbol : symbols) {
@@ -170,7 +194,10 @@ class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
             }
         }
 
-        /** Validates the price, updates the price store, and returns the trade timestamp. */
+        /**
+         * Called for each watchlist trade from REST or the subscribed WebSocket. It validates the price,
+         * submits it to the shared store, and returns the source timestamp for logging.
+         */
         private Instant recordTrade(String symbol, JsonNode trade) {
             JsonNode price = trade.path("p");
             if (!price.isNumber() || price.decimalValue().signum() <= 0) {
@@ -181,7 +208,10 @@ class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
             return eventTime;
         }
 
-        /** Requests the first WebSocket callback. */
+        /**
+         * The WebSocket client calls this when the connection opens. It requests delivery of the first message
+         * so the session can receive Alpaca's connection acknowledgement.
+         */
         @Override
         public void onOpen(WebSocket connection) {
             connection.request(1);
@@ -189,7 +219,9 @@ class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
 
         /**
          * Called by the WebSocket client when Alpaca sends a trade or other text message.
-         * Assembles any fragments, then processes the complete batch and updates the latest prices.
+         * Assembles any fragments, then processes the complete batch so acknowledgements advance the
+         * session and trades update prices. Requests the next callback so the stream keeps receiving
+         * messages.
          */
         @Override
         public CompletableFuture<Void> onText(WebSocket connection, CharSequence data, boolean last) {
@@ -218,7 +250,10 @@ class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
             return CompletableFuture.completedFuture(null);
         }
 
-        /** Processes authentication, subscription, trade, and error messages from Alpaca. */
+        /**
+         * Called by onText for each entry in a complete batch. It advances the handshake, updates the price
+         * store for subscribed trades, or reports an Alpaca error.
+         */
         private void handle(WebSocket connection, JsonNode message) {
             switch (message.path("T").asString()) {
                 case "success" -> {
@@ -259,7 +294,11 @@ class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
             }
         }
 
-        /** Sends a JSON command and aborts the connection if the send fails. */
+        /**
+         * Called when Alpaca acknowledges connection or authentication. It sends the next JSON command and
+         * aborts the session if the send fails so startup does not wait for an acknowledgement that cannot
+         * arrive.
+         */
         private void send(WebSocket connection, Map<String, ?> message) {
             connection.sendText(json.writeValueAsString(message), true).whenComplete((sent, failure) -> {
                 if (failure != null) {
@@ -268,26 +307,39 @@ class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
             });
         }
 
-        /** Reports the WebSocket close status and completes the close callback. */
+        /**
+         * The WebSocket client calls this when it receives a close frame. It reports the close status so
+         * startup can fail promptly or an established disconnect can be logged.
+         */
         @Override
         public CompletableFuture<Void> onClose(WebSocket connection, int statusCode, String reason) {
             disconnected("Alpaca WebSocket closed with status " + statusCode);
             return CompletableFuture.completedFuture(null);
         }
 
-        /** Reports a transport error without exposing underlying connection details. */
+        /**
+         * The WebSocket client calls this when a transport error occurs. It reports a generic failure and
+         * aborts the connection to stop the failed session while keeping connection details out of
+         * diagnostics.
+         */
         @Override
         public void onError(WebSocket connection, Throwable error) {
             fail(connection, "Alpaca WebSocket connection failed");
         }
 
-        /** Reports the failure and aborts the WebSocket. */
+        /**
+         * Called when a send, receive, or transport failure prevents the session from continuing. It reports
+         * the failure and aborts the connection to stop further processing.
+         */
         private void fail(WebSocket connection, String reason) {
             disconnected(reason);
             connection.abort();
         }
 
-        /** Fails a pending subscription or logs a disconnect after confirmation. */
+        /**
+         * Called on close or failure. It fails the pending subscription to unblock startup, or logs the
+         * disconnect if startup already confirmed the subscription.
+         */
         private void disconnected(String reason) {
             // Restart the service to recover an established connection until TS-008
             // adds automatic reconnect and resubscription.
@@ -298,7 +350,10 @@ class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
     }
 
     private static final class StreamFailure extends RuntimeException {
-        /** Creates a stream failure with a message suitable for logging. */
+        /**
+         * Created when a connection or protocol failure must be reported. It carries a diagnostic message
+         * without including credentials or provider payloads.
+         */
         StreamFailure(String message) {
             super(message);
         }

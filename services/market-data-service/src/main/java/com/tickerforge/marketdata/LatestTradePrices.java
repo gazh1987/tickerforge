@@ -13,13 +13,19 @@ class LatestTradePrices {
     // will maintain the latest prices in Redis so service instances can share them.
     private final ConcurrentMap<String, Price> prices = new ConcurrentHashMap<>();
 
-    /** Atomically keeps the existing price unless the incoming trade has a later source timestamp. */
+    /**
+     * Called when a trade arrives from REST or WebSocket. It atomically keeps the later source timestamp so a
+     * delayed update cannot roll the price back.
+     */
     void update(Price incoming) {
         prices.merge(incoming.symbol(), incoming,
                 (current, candidate) -> candidate.tradeTime().isAfter(current.tradeTime()) ? candidate : current);
     }
 
-    /** Returns the stored price for a symbol, or null until one is available. */
+    /**
+     * The price controller calls this on each lookup to serve the in-memory price. It returns null when no
+     * trade has been stored for the symbol.
+     */
     Price find(String symbol) {
         return prices.get(symbol);
     }

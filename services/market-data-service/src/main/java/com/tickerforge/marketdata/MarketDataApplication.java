@@ -7,7 +7,10 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class MarketDataApplication {
 
-    /** Starts Spring Boot with the supplied command-line arguments. */
+    /**
+     * The JVM calls this entry point at launch. It passes the command-line arguments to Spring Boot so Spring
+     * can build the application context and start the service.
+     */
     public static void main(String[] args) {
         SpringApplication.run(MarketDataApplication.class, args);
     }

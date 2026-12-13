@@ -21,7 +21,10 @@ public record TradeEvent(
         Instant eventTime,
         Instant ingestionTime
 ) {
-    /** Creates a trade using the current schema version. */
+    /**
+     * Called when constructing a trade with the current schema. It sets the version automatically so callers
+     * can supply only the trade data and timestamps.
+     */
     public TradeEvent(String symbol, BigDecimal price, long quantity, Instant eventTime, Instant ingestionTime) {
         this(1, symbol, price, quantity, eventTime, ingestionTime);
     }

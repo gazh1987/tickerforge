@@ -10,12 +10,18 @@ import org.springframework.web.bind.annotation.RestController;
 class MarketPriceController {
     private final LatestTradePrices prices;
 
-    /** Creates a controller backed by the shared latest-price store. */
+    /**
+     * Spring calls this constructor while creating the HTTP controller. It provides the same price store the
+     * Alpaca stream updates so requests can read the latest value.
+     */
     MarketPriceController(LatestTradePrices prices) {
         this.prices = prices;
     }
 
-    /** Returns the stored trade price and its source timestamp, or HTTP 404 before a price is available. */
+    /**
+     * Spring MVC calls this for a GET request to the symbol's price URL. It returns the cached trade and
+     * source timestamp, or HTTP 404 if there is no stored price for that symbol.
+     */
     @GetMapping("/market-data/{symbol}/price")
     ResponseEntity<LatestTradePrices.Price> latestPrice(@PathVariable String symbol) {
         LatestTradePrices.Price price = prices.find(symbol.toUpperCase(Locale.ROOT));

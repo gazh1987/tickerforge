@@ -23,7 +23,10 @@ class KafkaHealthConfigurationTest {
     private final Admin admin = mock(Admin.class);
     private final KafkaHealthConfiguration configuration = new KafkaHealthConfiguration();
 
-    /** Verifies that a successful broker lookup reports Kafka as up. */
+    /**
+     * Runs in the unit suite to check that the health indicator reports Kafka as up when the admin client
+     * discovers a broker.
+     */
     @Test
     void reportsUpWhenKafkaReturnsBrokers() {
         givenClusterNodes(KafkaFuture.completedFuture(List.of(new Node(1, "localhost", 9092))));
@@ -31,7 +34,9 @@ class KafkaHealthConfigurationTest {
         assertThat(configuration.kafkaHealthIndicator(admin).health().getStatus()).isEqualTo(Status.UP);
     }
 
-    /** Verifies that an empty broker list reports Kafka as down. */
+    /**
+     * Runs in the unit suite to check that a successful lookup with no brokers still reports Kafka as down.
+     */
     @Test
     void reportsDownWhenKafkaReturnsNoBrokers() {
         givenClusterNodes(KafkaFuture.completedFuture(List.of()));
@@ -39,7 +44,10 @@ class KafkaHealthConfigurationTest {
         assertThat(configuration.kafkaHealthIndicator(admin).health().getStatus()).isEqualTo(Status.DOWN);
     }
 
-    /** Verifies that a broker lookup failure reports Kafka as down without returning connection details. */
+    /**
+     * Runs in the unit suite to check that a failed broker lookup reports Kafka as down and keeps connection
+     * details out of the health response.
+     */
     @Test
     void reportsDownWithoutExposingConnectionDetailsWhenKafkaFails() {
         var failedLookup = new KafkaFutureImpl<Collection<Node>>();
@@ -52,7 +60,9 @@ class KafkaHealthConfigurationTest {
         assertThat(health.getDetails()).isEmpty();
     }
 
-    /** Stubs the Kafka admin client with the supplied lookup result. */
+    /**
+     * Called before a health assertion to give the mock admin client the lookup result for that scenario.
+     */
     private void givenClusterNodes(KafkaFuture<Collection<Node>> nodes) {
         var cluster = mock(DescribeClusterResult.class);
         when(cluster.nodes()).thenReturn(nodes);
