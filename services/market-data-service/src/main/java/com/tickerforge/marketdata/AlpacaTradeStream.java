@@ -18,8 +18,10 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -40,7 +42,7 @@ class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
     private static final Logger log = LoggerFactory.getLogger(AlpacaTradeStream.class);
     private static final Duration TIMEOUT = Duration.ofSeconds(10);
 
-    private final HttpClient http = HttpClient.newHttpClient();
+    private final HttpClient http;
     private final URI endpoint;
     private final String feed;
     private final Session session;
@@ -50,11 +52,21 @@ class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
      * Spring calls this constructor when Alpaca is enabled. It validates the settings and prepares the session
      * before opening a connection.
      */
+    @Autowired
     AlpacaTradeStream(ObjectMapper json, LatestTradePrices prices,
                       @Value("${tickerforge.alpaca.feed}") String feed,
                       @Value("${tickerforge.alpaca.symbols}") String watchlist,
                       @Value("${tickerforge.alpaca.api-key}") String key,
                       @Value("${tickerforge.alpaca.api-secret}") String secret) {
+        this(json, prices, feed, watchlist, key, secret, HttpClient::newHttpClient);
+    }
+
+    /**
+     * Prepares the listener and obtains the HTTP client after validation. The tests supply a client
+     * that simulates Alpaca responses so startup can be exercised without network access.
+     */
+    AlpacaTradeStream(ObjectMapper json, LatestTradePrices prices, String feed, String watchlist,
+                      String key, String secret, Supplier<HttpClient> httpClient) {
         if (!Set.of("iex", "sip", "delayed_sip", "test").contains(feed)) {
             throw new IllegalArgumentException("Alpaca feed must be iex, sip, delayed_sip, or test");
         }
@@ -69,6 +81,7 @@ class AlpacaTradeStream implements ApplicationRunner, AutoCloseable {
         if (key.isBlank() || secret.isBlank()) {
             throw new IllegalArgumentException("Set ALPACA_API_KEY and ALPACA_API_SECRET");
         }
+        http = httpClient.get();
         this.feed = feed;
         endpoint = URI.create("wss://stream.data.alpaca.markets/v2/" + feed);
         session = new Session(json, feed, symbols, key, secret, prices);

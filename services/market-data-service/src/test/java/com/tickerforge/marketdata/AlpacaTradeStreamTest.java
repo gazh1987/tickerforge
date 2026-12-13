@@ -5,11 +5,17 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.net.http.WebSocket;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -125,6 +131,47 @@ class AlpacaTradeStreamTest {
         assertThatThrownBy(session.subscribed::join).hasRootCauseMessage("Alpaca returned error code 402");
         assertThat(output).doesNotContain("fixture-secret");
         verify(socket).abort();
+    }
+
+    /**
+     * Runs the startup sequence against a simulated HTTP 503 to verify that the WebSocket can still
+     * supply a price after the initial REST lookup fails.
+     */
+    @Test
+    void acceptsWebSocketTradeAfterStartupRestLookupFails(CapturedOutput output) throws Exception {
+        HttpClient http = mock(HttpClient.class);
+        WebSocket.Builder builder = mock(WebSocket.Builder.class);
+        @SuppressWarnings("unchecked")
+        HttpResponse<String> unavailable = mock(HttpResponse.class);
+        when(unavailable.statusCode()).thenReturn(503);
+        when(http.<String>send(any(HttpRequest.class), any())).thenReturn(unavailable);
+        when(http.newWebSocketBuilder()).thenReturn(builder);
+        when(builder.connectTimeout(any(Duration.class))).thenReturn(builder);
+
+        var listener = ArgumentCaptor.forClass(WebSocket.Listener.class);
+        URI endpoint = URI.create("wss://stream.data.alpaca.markets/v2/iex");
+        when(builder.buildAsync(eq(endpoint), listener.capture())).thenAnswer(invocation -> {
+            WebSocket.Listener connection = invocation.getArgument(1);
+            connection.onOpen(socket);
+            connection.onText(socket, """
+                    [{"T":"success","msg":"connected"},{"T":"success","msg":"authenticated"},
+                     {"T":"subscription","trades":["AAPL"]}]
+                    """, true);
+            return CompletableFuture.completedFuture(socket);
+        });
+
+        try (var stream = new AlpacaTradeStream(json, prices, "iex", "AAPL",
+                "fixture-key", "fixture-secret", () -> http)) {
+            stream.run(null);
+            assertThat(output).contains("Alpaca latest trades lookup returned HTTP 503");
+            assertThat(prices.find("AAPL")).isNull();
+
+            listener.getValue().onText(socket, """
+                    [{"T":"t","S":"AAPL","p":189.42,"t":"2026-12-11T15:00:00Z"}]
+                    """, true);
+            assertThat(prices.find("AAPL")).isEqualTo(new LatestTradePrices.Price(
+                    "AAPL", new BigDecimal("189.42"), Instant.parse("2026-12-11T15:00:00Z"), "iex"));
+        }
     }
 
     /**
