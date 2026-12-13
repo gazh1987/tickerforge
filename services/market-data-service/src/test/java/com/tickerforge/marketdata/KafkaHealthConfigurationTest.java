@@ -17,6 +17,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+/** Exercises Kafka health reporting with a mocked broker admin client. */
 class KafkaHealthConfigurationTest {
 
     private final Admin admin = mock(Admin.class);

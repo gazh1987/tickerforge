@@ -12,9 +12,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.core.KafkaAdmin;
 
+/** Reports whether the service can discover brokers using its configured Kafka connection. */
 @Configuration(proxyBeanMethods = false)
 class KafkaHealthConfiguration {
 
+    // Bound the probe so an unreachable broker does not hold up the Actuator response.
     private static final int HEALTH_TIMEOUT_MILLIS = 2_000;
 
     @Bean(destroyMethod = "close")

@@ -17,7 +17,7 @@ Stream trade and quote updates from a small Alpaca watchlist, normalize them, an
 | [TS-007](https://github.com/gazh1987/tickerforge/issues/15) | Normalize and publish live trades to Kafka | TS-005 and TS-006 |
 | [TS-008](https://github.com/gazh1987/tickerforge/issues/16) | Publish live quotes and restore subscriptions after reconnect | TS-007 |
 
-Start with TS-005. Use the existing local Kafka broker to publish a synthetic AAPL trade keyed by symbol. Read the record back in a repeatable test and verify its key and fields. Alpaca connectivity starts in TS-006.
+TS-005 establishes the Kafka publishing path with a synthetic AAPL trade keyed by symbol and a repeatable read-back test. TS-006 covers live Alpaca connectivity. The local price lookup uses Alpaca REST for the initial trade and newer WebSocket trades for updates. TS-007 connects live trades to the Kafka publishing path.
 
 Redis and PostgreSQL remain part of local infrastructure and health checks. Writing market state and history to them belongs to EP-03. Paper trading belongs to EP-04. TickerForge never places real trades.
 

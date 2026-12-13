@@ -22,6 +22,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+/** Opt-in broker test that publishes a synthetic trade and checks the exact record Kafka stored. */
 @SpringBootTest(properties = {
         "spring.kafka.producer.properties[max.block.ms]=10000",
         "tickerforge.kafka.trade-topic=market-data.trades.test.v1"
@@ -62,6 +63,7 @@ class SampleTradeKafkaTest {
         try (var consumer = new KafkaConsumer<>(
                 Map.of("bootstrap.servers", bootstrapServers, "enable.auto.commit", false),
                 new StringDeserializer(), new StringDeserializer())) {
+            // Seek to the acknowledged offset so records from earlier runs cannot satisfy this check.
             consumer.assign(List.of(partition));
             consumer.seek(partition, metadata.offset());
             long deadline = System.nanoTime() + Duration.ofSeconds(10).toNanos();
