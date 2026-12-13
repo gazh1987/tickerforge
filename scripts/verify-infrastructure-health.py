@@ -27,6 +27,7 @@ COMPONENTS = {"kafka": "kafka", "postgres": "db", "redis": "redis"}
 
 
 def expect_health(app, down=None):
+    """Wait for the expected HTTP status and dependency states after a Compose change."""
     expected_status = "DOWN" if down else "UP"
     expected_code = 503 if down else 200
     expected_components = {
@@ -70,6 +71,7 @@ def expect_health(app, down=None):
 
 
 def main():
+    """Exercise outages against a disposable Compose project and clean up its volumes."""
     if not JAR.is_file():
         raise SystemExit(f"Build the service before running this check: {JAR}")
 

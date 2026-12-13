@@ -4,7 +4,7 @@
 
 TickerForge is a Java/Spring Boot project for learning and demonstrating event-driven systems, reliable market-data ingestion, transactional paper trading, and cloud-native infrastructure.
 
-It consumes US equity market data from Alpaca, processes normalized events through Kafka, maintains derived market state in Redis, and uses PostgreSQL as the source of truth for paper-trading records.
+The Market Data service can subscribe to US equity trades from Alpaca and serve the latest price for symbols on its watchlist. The roadmap adds live trade publishing through Kafka, shared market state in Redis, and paper-trading records in PostgreSQL.
 
 > TickerForge is a simulation only. It does not place real brokerage orders or handle real money.
 
@@ -139,6 +139,49 @@ With local Kafka healthy, run this from `services/market-data-service`:
 ```
 
 The check publishes one synthetic AAPL trade to the dedicated `market-data.trades.test.v1` topic using `AAPL` as its key. It reads the same Kafka record back and verifies the key, schema version, symbol, price, quantity, and both UTC timestamps. The publisher's default topic for application use is `market-data.trades.v1`. The test overrides it for each run.
+
+#### Receive trades from Alpaca
+
+Create an Alpaca Paper Only account and generate a paper API key and secret in the dashboard.
+Add `ALPACA_API_KEY` and `ALPACA_API_SECRET` to the ignored root `.env`.
+The stream is opt-in. Use the same startup steps above, with these variables on the Java command:
+
+```sh
+ALPACA_ENABLED=true ALPACA_FEED=iex ALPACA_SYMBOLS=AAPL \
+  java -jar target/market-data-service-0.0.1-SNAPSHOT.jar
+```
+
+Set `ALPACA_SYMBOLS` to a comma-separated watchlist. Choose a feed your account can access.
+Look for the subscription confirmation and the first trade's symbol and UTC timestamp in the logs.
+For an off-hours smoke test, use `ALPACA_FEED=test ALPACA_SYMBOLS=FAKEPACA`.
+To verify live receipt, use IEX and a US stock during an active trading session.
+
+If authentication or subscription fails at startup, the enabled service exits with an error.
+If an established connection closes, restart the service to reconnect. Automatic reconnect
+and resubscription are part of TS-008. Normalizing and publishing live trades to Kafka is part of TS-007.
+
+#### Check the latest trade price
+
+With Alpaca enabled and `AAPL` on your watchlist:
+
+```sh
+curl -i http://127.0.0.1:8080/market-data/AAPL/price
+```
+
+1. Spring Boot starts the local HTTP server and registers the price and health endpoints.
+2. The service opens an Alpaca WebSocket, authenticates, and waits for confirmation of its watchlist subscription.
+3. The service fetches the latest trades over REST from the same feed to populate the in-memory price store. Subscribing first lets the service receive trades while REST is in flight.
+4. The service compares source timestamps so an older trade or REST result cannot overwrite a newer price.
+5. The price endpoint reads the in-memory store and returns the symbol, price, Alpaca trade timestamp (`tradeTime`), and feed. Opening the URL does not make another call to Alpaca.
+
+Compare `tradeTime` with the current time to see how fresh the price is, especially outside trading hours.
+
+Prices are local to the service process and are rebuilt at startup. In EP-03, a Kafka
+consumer will maintain the latest prices in Redis so service instances can share them.
+
+The endpoint returns HTTP 404 when no price is available for that symbol. If the startup
+REST lookup fails, incoming WebSocket trades can still provide prices. The Alpaca test feed
+gets its prices from WebSocket test trades.
 
 ## Continuous integration
 
